@@ -1,0 +1,146 @@
+﻿<Window x:Class="ProtocolAnalyzer.Wpf.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:ProtocolAnalyzer.Wpf.ViewModels"
+        Title="PDA Packet Data Analyzer - Summary View"
+        Width="1350"
+        Height="750"
+        Background="#E6E6E6">
+
+    <!-- VIEWMODEL BINDING -->
+    <Window.DataContext>
+        <vm:CallSummaryViewModel/>
+    </Window.DataContext>
+
+    <DockPanel>
+
+        <!-- ================= MENU BAR ================= -->
+        <Menu DockPanel.Dock="Top">
+
+            <MenuItem Header="File">
+                <MenuItem Header="Start Capture" Click="Start_Click"/>
+                <MenuItem Header="Stop Capture" Click="Stop_Click"/>
+                <Separator/>
+                <MenuItem Header="Exit" Click="Exit_Click"/>
+            </MenuItem>
+
+            <MenuItem Header="Edit">
+                <MenuItem Header="Clear Calls" Click="ClearCalls_Click"/>
+            </MenuItem>
+
+            <MenuItem Header="View">
+                <MenuItem Header="Reset Graph" Click="ResetGraph_Click"/>
+            </MenuItem>
+
+            <MenuItem Header="Git">
+                <MenuItem Header="Open Repository" Click="OpenRepo_Click"/>
+            </MenuItem>
+
+            <MenuItem Header="Project">
+                <MenuItem Header="Project Info" Click="ProjectInfo_Click"/>
+            </MenuItem>
+
+            <MenuItem Header="Build">
+                <MenuItem Header="Rebuild Data" Click="Rebuild_Click"/>
+            </MenuItem>
+
+            <MenuItem Header="Debug">
+                <MenuItem Header="Simulate Error" Click="SimulateError_Click"/>
+            </MenuItem>
+
+            <MenuItem Header="Help">
+                <MenuItem Header="About" Click="About_Click"/>
+            </MenuItem>
+
+        </Menu>
+
+
+        <!-- ================= TOOL BAR ================= -->
+        <ToolBar DockPanel.Dock="Top">
+            <Button Content="Start" Click="Start_Click"/>
+            <Button Content="Stop" Click="Start_Click"/>
+            <Separator/>
+            <ComboBox Width="120" SelectedIndex="0">
+                
+                <ComboBoxItem Content="CAMEL"/>
+                <ComboBoxItem Content="MAP"/>
+                <ComboBox Width="120" SelectedItem="{Binding SelectedProtocol, Mode=TwoWay}">
+                    <ComboBoxItem Content="ISUP"/>
+                    <ComboBoxItem Content="INAP"/>
+                </ComboBox>
+
+            </ComboBox>
+            <ComboBox Width="160" SelectionChanged="Filter_SelectionChanged">
+                <ComboBoxItem Content="Show All Calls"/>
+                <ComboBoxItem Content="Successful Calls"/>
+                <ComboBoxItem Content="Failed Calls"/>
+                </ComboBox>
+
+        </ToolBar>
+
+        <!-- ================= MAIN CONTENT ================= -->
+        <Grid Margin="5">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="3*"/>
+                <RowDefinition Height="2*"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*"/>
+                <ColumnDefinition Width="2*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- ================= CALL SUMMARY GRID ================= -->
+            <DataGrid Grid.Row="0"
+                      Grid.Column="0"
+                      Grid.ColumnSpan="2"
+                      ItemsSource="{Binding CallRecordsView}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      FontSize="12"
+                      HeadersVisibility="Column"
+                      GridLinesVisibility="All">
+
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Call #" Binding="{Binding CallId}"/>
+                    <DataGridTextColumn Header="StartTime" Binding="{Binding StartTime}"/>
+                    <DataGridTextColumn Header="Caller" Binding="{Binding Caller}"/>
+                    <DataGridTextColumn Header="Callee" Binding="{Binding Callee}"/>
+                    <DataGridTextColumn Header="OPC" Binding="{Binding OPC}"/>
+                    <DataGridTextColumn Header="DPC" Binding="{Binding DPC}"/>
+                    <DataGridTextColumn Header="CIC" Binding="{Binding CIC}"/>
+                    <DataGridTextColumn Header="LinkSelection" Binding="{Binding LinkSelection}"/>
+                    <DataGridTextColumn Header="TimeSlot" Binding="{Binding TimeSlot}"/>
+                    <DataGridTextColumn Header="SourcePort" Binding="{Binding SourcePort}"/>
+                    <DataGridTextColumn Header="DestinationPort" Binding="{Binding DestinationPort}"/>
+                    <DataGridTextColumn Header="BillingTime(ms)" Binding="{Binding BillingTime}"/>
+                    <DataGridTextColumn Header="Result" Binding="{Binding Result}"/>
+                    <DataGridTextColumn Header="Release" Binding="{Binding ReleaseCause}"/>
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <!-- ================= ACTIVE CALLS GRAPH ================= -->
+            <GroupBox Grid.Row="1"
+                      Grid.Column="0"
+                      Header="Active Calls">
+                <Canvas x:Name="ActiveCallsCanvas"
+                        Background="White"/>
+            </GroupBox>
+
+            <!-- ================= COUNTERS ================= -->
+            <GroupBox Grid.Row="1"
+                      Grid.Column="1"
+                      Header="Counters">
+                <DataGrid ItemsSource="{Binding Counters}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          HeadersVisibility="Column">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Counter Type" Binding="{Binding Name}"/>
+                        <DataGridTextColumn Header="Count" Binding="{Binding Value}"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </GroupBox>
+
+        </Grid>
+    </DockPanel>
+</Window>
